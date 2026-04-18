@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フェローズ 生成AIセミナー｜Claudeで変わる働き方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F9F9F7;
+    --bg-subtle: #F0EEE9;
+    --accent: #D97757;
+    --accent-dark: #B85D3E;
+    --accent-light: #F2C4B0;
+    --accent-bg: #FBEEE7;
+    --text: #1F1F1E;
+    --text-mid: #4A4A48;
+    --text-light: #8A8884;
+    --border: #E5E2DB;
+    --white: #FFFFFF;
+    --shadow-sm: 0 2px 8px rgba(31, 31, 30, 0.04);
+    --shadow-md: 0 8px 24px rgba(31, 31, 30, 0.08);
+    --shadow-lg: 0 24px 48px rgba(31, 31, 30, 0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--accent); z-index: 100; width: 0%;
+    transition: width 0.1s ease-out;
+  }
+
+  /* Top nav */
+  .nav {
+    position: fixed; top: 3px; left: 0; right: 0;
+    background: rgba(249, 249, 247, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 99; padding: 12px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-brand { font-weight: 700; font-size: 15px; color: var(--text); }
+  .nav-brand span { color: var(--accent); }
+  .nav-links { display: flex; gap: 4px; font-size: 13px; }
+  .nav-links a {
+    color: var(--text-mid); text-decoration: none;
+    padding: 6px 12px; border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { background: var(--accent-bg); color: var(--accent-dark); }
+  .nav-links a.active { background: var(--accent); color: var(--white); }
+  @media (max-width: 900px) { .nav-links { display: none; } }
+
+  /* Section wrapper */
+  section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 120px 32px 80px;
+    position: relative;
+  }
+  .section-accent {
+    background: var(--bg-subtle);
+    max-width: none;
+    padding: 120px 0 80px;
+  }
+  .section-accent > .inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* Chapter label */
+  .chapter-label {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .chapter-label::before {
+    content: ''; width: 40px; height: 2px;
+    background: var(--accent);
+  }
+  .chapter-num {
+    background: var(--accent); color: var(--white);
+    padding: 2px 10px; border-radius: 12px; font-size: 11px;
+  }
+
+  /* Typography */
+  h1 {
+    font-size: clamp(40px, 6vw, 72px); font-weight: 900;
+    line-height: 1.1; letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  h2 {
+    font-size: clamp(32px, 4.5vw, 52px); font-weight: 900;
+    line-height: 1.2; letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  h3 {
+    font-size: clamp(22px, 2.8vw, 32px); font-weight: 700;
+    line-height: 1.35; margin-bottom: 16px;
+  }
+  h4 {
+    font-size: 20px; font-weight: 700;
+    line-height: 1.4; margin-bottom: 12px;
+  }
+  .lead {
+    font-size: clamp(17px, 1.6vw, 20px);
+    color: var(--text-mid); line-height: 1.8;
+    max-width: 780px; margin-bottom: 40px;
+  }
+  .accent { color: var(--accent); }
+  .highlight-text {
+    background: linear-gradient(180deg, transparent 65%, var(--accent-light) 65%);
+    padding: 0 2px;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; position: relative;
+    padding-top: 80px;
+  }
+  .hero-meta {
+    display: inline-flex; align-items: center; gap: 16px;
+    padding: 10px 18px; background: var(--white);
+    border: 1px solid var(--border); border-radius: 999px;
+    margin-bottom: 32px; font-size: 13px; font-weight: 500;
+    color: var(--text-mid); width: fit-content;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-meta .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+  }
+  #hero h1 .line { display: block; }
+  #hero h1 .brand-c { color: var(--accent); }
+  .hero-sub { font-size: clamp(18px, 2vw, 24px); color: var(--text-mid); margin-bottom: 48px; font-weight: 500; }
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    max-width: 800px; margin-top: 64px;
+  }
+  @media (max-width: 700px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    padding: 24px; background: var(--white); border-radius: 16px;
+    border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .stat-num { font-size: 36px; font-weight: 900; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; color: var(--text-light); font-weight: 500; }
+
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%); font-size: 12px; color: var(--text-light);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    letter-spacing: 0.15em;
+  }
+  .scroll-indicator::after {
+    content: ''; width: 1px; height: 40px; background: var(--text-light);
+    animation: scrollLine 2s infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Timeline (schedule) */
+  .timeline {
+    display: flex; flex-direction: column; gap: 0;
+    position: relative; padding-left: 48px;
+  }
+  .timeline::before {
+    content: ''; position: absolute; left: 14px; top: 12px; bottom: 12px;
+    width: 2px; background: var(--border);
+  }
+  .tl-item {
+    position: relative; padding: 20px 0; display: grid;
+    grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  }
+  .tl-item::before {
+    content: ''; position: absolute; left: -41px; top: 30px;
+    width: 14px; height: 14px; background: var(--white);
+    border: 3px solid var(--accent); border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  .tl-item.current::before {
+    background: var(--accent); animation: pulse 2s infinite;
+  }
+  .tl-title { font-weight: 700; font-size: 18px; }
+  .tl-desc { color: var(--text-mid); font-size: 14px; margin-top: 4px; }
+  .tl-time {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: var(--accent); background: var(--accent-bg);
+    padding: 4px 12px; border-radius: 6px; font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Card grid */
+  .grid {
+    display: grid; gap: 24px;
+  }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: var(--shadow-sm);
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .card-num {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent-bg); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px; margin-bottom: 16px;
+  }
+  .card.highlight {
+    background: var(--accent); color: var(--white); border-color: var(--accent);
+  }
+  .card.highlight .card-num { background: rgba(255,255,255,0.2); color: var(--white); }
+  .card.highlight h4, .card.highlight p { color: var(--white); }
+  .card.highlight .badge { background: rgba(255,255,255,0.25); color: var(--white); }
+
+  /* Badge */
+  .badge {
+    display: inline-block; padding: 4px 12px;
+    background: var(--accent-bg); color: var(--accent-dark);
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .badge-dark { background: var(--text); color: var(--white); }
+
+  /* Prompt block */
+  .prompt {
+    background: var(--text); color: #E5E2DB;
+    padding: 24px 28px; border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    line-height: 1.7; overflow-x: auto;
+    position: relative; margin: 20px 0;
+    white-space: pre-wrap;
+    border-left: 4px solid var(--accent);
+  }
+  .prompt::before {
+    content: 'PROMPT';
+    position: absolute; top: -10px; left: 16px;
+    background: var(--accent); color: var(--white);
+    padding: 2px 10px; border-radius: 4px; font-size: 10px;
+    font-weight: 700; letter-spacing: 0.1em; font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  /* Demo block */
+  .demo {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px; margin: 32px 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .demo-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+    padding-bottom: 20px; border-bottom: 1px solid var(--border);
+  }
+  .demo-label {
+    background: var(--accent); color: var(--white);
+    padding: 6px 14px; border-radius: 8px;
+    font-weight: 700; font-size: 13px; letter-spacing: 0.05em;
+  }
+  .demo-time {
+    margin-left: auto; font-size: 13px; color: var(--text-light);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Comparison table */
+  .compare-table {
+    display: grid; grid-template-columns: 200px repeat(3, 1fr); gap: 0;
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: var(--white); margin: 24px 0;
+  }
+  .compare-table > div {
+    padding: 16px; border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border); font-size: 14px;
+  }
+  .compare-table > div:nth-last-child(-n+4) { border-bottom: none; }
+  .compare-table > div:nth-child(4n) { border-right: none; }
+  .compare-table .ct-head {
+    background: var(--bg-subtle); font-weight: 700; font-size: 13px;
+    color: var(--text-mid);
+  }
+  .compare-table .ct-head.winner { background: var(--accent); color: var(--white); }
+  .compare-table .score-bad { color: #B85D3E; }
+  .compare-table .score-mid { color: #A0823A; }
+  .compare-table .score-good { color: #2E7D5B; font-weight: 600; }
+  @media (max-width: 700px) {
+    .compare-table { grid-template-columns: 120px repeat(3, 1fr); }
+    .compare-table > div { padding: 10px; font-size: 12px; }
+  }
+
+  /* AI map grid */
+  .ai-map {
+    display: grid; gap: 12px; margin: 32px 0;
+  }
+  .ai-row {
+    display: grid; grid-template-columns: 140px 1fr; gap: 20px;
+    padding: 20px; background: var(--white); border-radius: 12px;
+    border: 1px solid var(--border); align-items: center;
+  }
+  .ai-row.featured { border-color: var(--accent); border-width: 2px; background: var(--accent-bg); }
+  .ai-cat { font-weight: 700; font-size: 14px; color: var(--text-mid); }
+  .ai-row.featured .ai-cat { color: var(--accent-dark); }
+  .ai-tools {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; align-self: center;
+  }
+  .ai-tool {
+    padding: 6px 14px; background: var(--bg-subtle);
+    border-radius: 6px; font-size: 13px; font-weight: 500;
+    line-height: 1.5; white-space: nowrap;
+    align-self: center; flex: 0 0 auto;
+    display: inline-block;
+  }
+  .ai-tool.hero { background: var(--accent); color: var(--white); }
+  @media (max-width: 600px) {
+    .ai-row { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* Feature cards (Claude特徴3つ) */
+  .feature-list {
+    display: flex; flex-direction: column; gap: 16px; margin-top: 32px;
+  }
+  .feature-item {
+    display: grid; grid-template-columns: auto 1fr; gap: 24px;
+    padding: 28px; background: var(--white); border-radius: 16px;
+    border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+  }
+  .feature-item:hover { box-shadow: var(--shadow-md); transform: translateX(4px); }
+  .feature-item.main {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: var(--white); border-color: var(--accent);
+  }
+  .feature-item.main h4, .feature-item.main p { color: var(--white); }
+  .feature-num {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: var(--accent-bg); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 28px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .feature-item.main .feature-num { background: rgba(255,255,255,0.2); color: var(--white); }
+
+  /* Quote */
+  .quote {
+    position: relative; padding: 32px 40px 32px 60px;
+    background: var(--white); border-radius: 16px;
+    border-left: 4px solid var(--accent); margin: 32px 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .quote::before {
+    content: '"'; position: absolute; top: 8px; left: 20px;
+    font-size: 72px; font-weight: 900; color: var(--accent);
+    font-family: Georgia, serif; line-height: 1;
+  }
+  .quote p { font-size: 18px; font-weight: 500; color: var(--text); line-height: 1.7; }
+  .quote cite {
+    display: block; margin-top: 12px; font-size: 13px;
+    color: var(--text-light); font-style: normal; font-weight: 500;
+  }
+
+  /* Warning box */
+  .warning {
+    background: #FFF4ED; border: 1px solid var(--accent-light);
+    border-radius: 16px; padding: 28px; margin: 24px 0;
+  }
+  .warning h4 { color: var(--accent-dark); display: flex; align-items: center; gap: 10px; }
+  .warn-list { display: grid; gap: 16px; margin-top: 20px; }
+  .warn-item { display: flex; gap: 16px; }
+  .warn-num {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+
+  /* Timeline for 森田の1日 */
+  .day-timeline {
+    display: grid; gap: 0; margin-top: 32px;
+    grid-template-columns: 100px 1fr; gap: 24px;
+  }
+  .day-row {
+    display: contents;
+  }
+  .day-row > .day-time {
+    text-align: right; padding: 20px 0;
+    font-weight: 700; color: var(--accent);
+    font-family: 'JetBrains Mono', monospace; font-size: 14px;
+    border-right: 2px solid var(--border); padding-right: 24px;
+    margin-right: -24px;
+  }
+  .day-row > .day-content {
+    padding: 20px 0 20px 24px;
+    border-left: 2px solid var(--border);
+    position: relative;
+  }
+  .day-row > .day-content::before {
+    content: ''; position: absolute; left: -7px; top: 30px;
+    width: 12px; height: 12px; background: var(--accent);
+    border-radius: 50%; border: 3px solid var(--bg);
+  }
+
+  /* Final CTA / quote */
+  .cta-section {
+    text-align: center; padding: 140px 32px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: var(--white); border-radius: 24px;
+    margin: 80px 32px;
+    max-width: calc(1100px - 64px);
+    margin-left: auto; margin-right: auto;
+  }
+  .cta-section h2 { color: var(--white); }
+  .cta-motto {
+    font-size: clamp(48px, 8vw, 100px); font-weight: 900;
+    letter-spacing: -0.03em; line-height: 1; margin: 32px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Video ref cards */
+  .video-card {
+    background: var(--white); padding: 20px;
+    border-radius: 12px; border: 1px solid var(--border);
+    transition: all 0.2s; text-decoration: none; color: inherit;
+    display: block;
+  }
+  .video-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+  .video-card .vtag {
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .video-card .vtitle { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+  .video-card .vurl { font-size: 12px; color: var(--text-light); font-family: 'JetBrains Mono', monospace; }
+
+  /* Skills diagram */
+  .skill-diagram {
+    display: grid; grid-template-columns: 1fr; gap: 0;
+    margin: 32px 0; position: relative;
+  }
+  .skill-box {
+    background: var(--white); border: 2px solid var(--border);
+    border-radius: 14px; padding: 24px; margin-bottom: 12px;
+    display: grid; grid-template-columns: auto 1fr; gap: 20px;
+    align-items: center;
+  }
+  .skill-box.center { border-color: var(--accent); background: var(--accent-bg); }
+  .skill-icon {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: var(--accent); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 900;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Flow steps */
+  .flow {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin: 32px 0;
+  }
+  @media (max-width: 900px) { .flow { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .flow { grid-template-columns: 1fr; } }
+  .flow-step {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; position: relative;
+  }
+  .flow-step::after {
+    content: '→'; position: absolute; right: -14px; top: 50%;
+    transform: translateY(-50%); color: var(--accent);
+    font-size: 20px; font-weight: 700; z-index: 2;
+  }
+  .flow-step:last-child::after { display: none; }
+  .flow-step .step-num {
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.1em; margin-bottom: 8px;
+  }
+  .flow-step .step-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .flow-step .step-desc { font-size: 12px; color: var(--text-light); line-height: 1.5; }
+  @media (max-width: 900px) {
+    .flow-step::after { content: '↓'; right: 50%; top: auto; bottom: -20px; transform: translateX(50%); }
+  }
+
+  /* Big number */
+  .big-num {
+    font-size: clamp(72px, 12vw, 160px); font-weight: 900;
+    color: var(--accent); line-height: 1;
+    letter-spacing: -0.05em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Animations */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+                transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal.delay-1 { transition-delay: 0.1s; }
+  .reveal.delay-2 { transition-delay: 0.2s; }
+  .reveal.delay-3 { transition-delay: 0.3s; }
+  .reveal.delay-4 { transition-delay: 0.4s; }
+
+  /* Footer */
+  footer {
+    padding: 60px 32px; text-align: center;
+    border-top: 1px solid var(--border); background: var(--bg-subtle);
+    color: var(--text-light); font-size: 13px;
+  }
+  footer .logo { font-weight: 900; font-size: 18px; color: var(--text); margin-bottom: 12px; }
+
+  /* Keyboard hint */
+  .kbd-hint {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--text); color: var(--white);
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 12px; z-index: 98;
+    opacity: 0.8; transition: opacity 0.3s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .kbd-hint kbd {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    padding: 2px 8px; background: rgba(255,255,255,0.2); border-radius: 4px;
+  }
+  @media (max-width: 700px) { .kbd-hint { display: none; } }
+
+  /* List with checkmark */
+  .check-list { list-style: none; margin-top: 20px; }
+  .check-list li {
+    padding: 12px 0 12px 36px; position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .check-list li::before {
+    content: '✓'; position: absolute; left: 0; top: 10px;
+    width: 24px; height: 24px; background: var(--accent);
+    color: var(--white); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .check-list li strong { color: var(--accent-dark); }
+
+  /* Divider */
+  .divider {
+    width: 60px; height: 4px; background: var(--accent);
+    margin: 40px 0; border-radius: 2px;
+  }
+
+  /* Profile card */
+  .profile-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 44px;
+    box-shadow: var(--shadow-md);
+    margin-top: 32px; position: relative; overflow: hidden;
+  }
+  .profile-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 6px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+  }
+  .profile-titles { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 12px; }
+  .profile-title-item {
+    font-size: 14px; font-weight: 700; color: var(--accent-dark);
+  }
+  .profile-title-item span {
+    display: inline-block; padding: 2px 10px;
+    background: var(--accent-bg); color: var(--accent-dark);
+    border-radius: 6px; font-size: 12px; margin-left: 8px;
+  }
+  .profile-name {
+    font-size: clamp(32px, 4.5vw, 44px); font-weight: 900;
+    letter-spacing: -0.02em; margin: 8px 0 4px;
+  }
+  .profile-name-en {
+    font-size: 18px; font-weight: 500; color: var(--text-light);
+    margin-left: 16px; letter-spacing: 0.05em;
+  }
+  .profile-cert {
+    display: inline-block; font-size: 13px; color: var(--text-mid);
+    background: var(--bg-subtle); padding: 6px 14px; border-radius: 6px;
+    margin-top: 12px;
+  }
+  .profile-timeline {
+    list-style: none; margin-top: 28px; display: flex;
+    flex-direction: column; gap: 12px;
+  }
+  .profile-timeline li {
+    display: grid; grid-template-columns: 100px 1fr; gap: 20px;
+    align-items: start; padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .profile-timeline li:last-child { border-bottom: none; }
+  .profile-timeline li.now {
+    background: var(--accent-bg); padding: 16px 20px;
+    border-radius: 12px; border-bottom: none;
+    margin-top: 8px;
+  }
+  .pt-year {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    font-weight: 700; color: var(--accent);
+    padding-top: 2px;
+  }
+  .pt-desc { font-size: 15px; color: var(--text-mid); line-height: 1.7; }
+  .profile-works {
+    margin-top: 24px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .pw-label {
+    font-size: 12px; font-weight: 700; color: var(--text-light);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-right: 8px;
+  }
+  .pw-tag {
+    padding: 6px 14px; background: var(--bg-subtle);
+    border-radius: 6px; font-size: 13px; font-weight: 500;
+    color: var(--text-mid);
+  }
+  @media (max-width: 700px) {
+    .profile-card { padding: 28px 24px; }
+    .profile-timeline li { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  /* Mini tag */
+  .tag {
+    display: inline-block; padding: 3px 10px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    border-radius: 4px; margin-right: 6px;
+  }
+  .tag-optional { background: var(--text-light); color: var(--white); }
+  .tag-core { background: var(--accent); color: var(--white); }
+  .tag-highlight { background: #FFD700; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-brand">フェローズ × mimu <span>·</span> 生成AIセミナー</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#ch1" data-target="ch1">1. 導入</a>
+    <a href="#ch2" data-target="ch2">2. 掴み</a>
+    <a href="#ch3" data-target="ch3">3. AI地図</a>
+    <a href="#ch4" data-target="ch4">4. メイン</a>
+    <a href="#ch5" data-target="ch5">5. 1日</a>
+    <a href="#ch6" data-target="ch6">6. 5つ</a>
+    <a href="#ch7" data-target="ch7">7. 未来</a>
+    <a href="#ch8" data-target="ch8">8. Q&amp;A</a>
+  </div>
+</nav>
+
+<!-- =========== HERO =========== -->
+<section id="hero">
+  <div class="hero-meta reveal">
+    <span class="dot"></span>
+    2026.04.17 · フェローズ様向け · 60分勉強会
+  </div>
+  <h1 class="reveal delay-1">
+    <span class="line">ChatGPTに疲れた人へ、</span>
+    <span class="line"><span class="brand-c">Claude</span>という</span>
+    <span class="line">もう一つの選択肢。</span>
+  </h1>
+  <p class="hero-sub reveal delay-2">今日このあと60分で、真似できるカードを3枚以上持ち帰ってもらいます。</p>
+  <div class="hero-stats">
+    <div class="stat reveal delay-1">
+      <div class="stat-num">60<span style="font-size:18px">分</span></div>
+      <div class="stat-label">本日の尺</div>
+    </div>
+    <div class="stat reveal delay-2">
+      <div class="stat-num">6<span style="font-size:18px">本</span></div>
+      <div class="stat-label">ライブデモ</div>
+    </div>
+    <div class="stat reveal delay-3">
+      <div class="stat-num">5<span style="font-size:18px">つ</span></div>
+      <div class="stat-label">真似できる型</div>
+    </div>
+    <div class="stat reveal delay-4">
+      <div class="stat-num">1<span style="font-size:18px">個</span></div>
+      <div class="stat-label">自分のSkill</div>
+    </div>
+  </div>
+  <div class="scroll-indicator">SCROLL</div>
+</section>
+
+<!-- =========== CH1 OPENING =========== -->
+<section id="ch1">
+  <div class="chapter-label reveal"><span class="chapter-num">CH.1</span>オープニング</div>
+  <h2 class="reveal delay-1">はじめまして、<br><span class="accent">森田 幸輔</span>です。</h2>
+
+  <!-- Profile card -->
+  <div class="profile-card reveal delay-2">
+    <div class="profile-info">
+      <div class="profile-titles">
+        <div class="profile-title-item">株式会社mimu <span>代表取締役</span></div>
+        <div class="profile-title-item">ウィズトライ株式会社 <span>技術顧問</span></div>
+      </div>
+      <div class="profile-name">森田 幸輔 <span class="profile-name-en">Kosuke Morita</span></div>
+      <div class="profile-cert">保有資格：ITストラテジスト／システムアーキテクト</div>
+
+      <ul class="profile-timeline">
+        <li><span class="pt-year">〜2023</span><span class="pt-desc">専門学校卒業後、<strong>東証プライム上場企業グループ</strong>に入社。<strong>システムエンジニアを15年</strong>経験</span></li>
+        <li><span class="pt-year">東京</span><span class="pt-desc">主に東京で勤務し、<strong>大手カード会社・官公庁プロジェクト</strong>等のプロジェクトマネージャーを担当</span></li>
+        <li><span class="pt-year">2023</span><span class="pt-desc">独立し、<strong>生成AI/Web3に特化した開発会社「株式会社mimu」</strong>を設立</span></li>
+        <li class="now"><span class="pt-year">現在</span><span class="pt-desc">企業への生成AI導入支援／生成AIを活用したシステム開発事業。<strong class="accent">熊本初のDify専門の導入支援企業</strong>として導入実績多数</span></li>
+      </ul>
+
+      <div class="profile-works">
+        <span class="pw-label">実績ブランド例</span>
+        <span class="pw-tag">T-POINT</span>
+        <span class="pw-tag">マイナポイント</span>
+        <span class="pw-tag">SAKURA MACHI Kumamoto</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 class="reveal">今日のオープニングの流れ</h3>
+  <div class="grid grid-3" style="margin-top: 24px;">
+    <div class="card reveal">
+      <div class="card-num">01</div>
+      <h4>会社紹介（1.5分）</h4>
+      <p style="color: var(--text-mid); font-size: 14px;">mimu Inc. の事業と、AI × クリエイティブで何をしているかの90秒動画</p>
+    </div>
+    <div class="card reveal delay-1">
+      <div class="card-num">02</div>
+      <h4>自己紹介（1分）</h4>
+      <p style="color: var(--text-mid); font-size: 14px;">森田とmimuについて。今日の勉強会のゴール共有</p>
+    </div>
+    <div class="card highlight reveal delay-2">
+      <div class="card-num">03</div>
+      <h4>AIの嘘を見抜け（2.5分）</h4>
+      <p style="font-size: 14px;">ニュース1本／絵画1枚。本物かAI生成か、見抜けますか？<br><strong>→ ちなみに全部Claudeで10分で作りました。</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CH2 掴み =========== -->
+<section class="section-accent" id="ch2">
+  <div class="inner">
+    <div class="chapter-label reveal"><span class="chapter-num">CH.2</span>掴み ＋ 問いかけ</div>
+    <h2 class="reveal delay-1">ChatGPTを、<span class="accent">抜きました。</span></h2>
+    <p class="lead reveal delay-2">
+      米Apple Storeの無料アプリランキングで、<strong>Claudeが一時的にChatGPTを抜いて1位</strong>になりました。
+      "エンジニアが使う難しいやつ" というイメージ、今日で消えます。
+    </p>
+
+    <div class="grid grid-2 reveal delay-3" style="margin-top: 48px;">
+      <div class="card">
+        <div class="badge">📱 今日の挙手①</div>
+        <h4>今、一番使っているAIは？</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 12px;">
+          ChatGPT / Gemini / Claude / その他・まだ使ってない
+        </p>
+      </div>
+      <div class="card highlight">
+        <div class="badge">🎯 終了時の約束</div>
+        <h4>この手が<br>ひっくり返ります。</h4>
+        <p style="font-size: 14px; margin-top: 12px;">
+          前回（1月）のClaude利用者は少数派。<br>60分後には過半数を目指します。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CH3 AI地図 =========== -->
+<section id="ch3">
+  <div class="chapter-label reveal"><span class="chapter-num">CH.3</span>2026年春の生成AI地図</div>
+  <h2 class="reveal delay-1">AIの世界、<span class="accent">今どこまで</span>広がってる？</h2>
+  <p class="lead reveal delay-2">
+    本題に入る前に、今の地図を一度整理します。<br>
+    <strong>1年前にはなかった"エージェント系"という列</strong>が、今年の最大の変化点です。
+  </p>
+
+  <div class="ai-map">
+    <div class="ai-row reveal">
+      <div class="ai-cat">テキスト系</div>
+      <div class="ai-tools">
+        <span class="ai-tool">ChatGPT</span>
+        <span class="ai-tool">Gemini</span>
+        <span class="ai-tool hero">Claude ★</span>
+      </div>
+    </div>
+    <div class="ai-row reveal delay-1">
+      <div class="ai-cat">画像生成</div>
+      <div class="ai-tools">
+        <span class="ai-tool">Nano Banana</span>
+        <span class="ai-tool">Midjourney</span>
+        <span class="ai-tool">Imagen</span>
+      </div>
+    </div>
+    <div class="ai-row reveal delay-2">
+      <div class="ai-cat">動画生成</div>
+      <div class="ai-tools">
+        <span class="ai-tool">Veo</span>
+        <span class="ai-tool">NoLang</span>
+        <span class="ai-tool">Sora</span>
+      </div>
+    </div>
+    <div class="ai-row reveal delay-3">
+      <div class="ai-cat">音楽</div>
+      <div class="ai-tools">
+        <span class="ai-tool">SUNO</span>
+      </div>
+    </div>
+    <div class="ai-row featured reveal delay-4">
+      <div class="ai-cat">エージェント系 ★新領域</div>
+      <div class="ai-tools">
+        <span class="ai-tool hero">Cowork</span>
+        <span class="ai-tool hero">Claude Code</span>
+        <span class="ai-tool">Antigravity</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote reveal">
+    <p>この地図の中で、<strong class="accent">いま伸び方が一番えげつないのがClaude</strong>。なぜか、を今日ほぐします。</p>
+  </div>
+</section>
+
+<!-- =========== CH4 MAIN =========== -->
+<section class="section-accent" id="ch4">
+  <div class="inner">
+    <div class="chapter-label reveal"><span class="chapter-num">CH.4</span>メインパート（28分）</div>
+    <h2 class="reveal delay-1">Claudeの正体は、<br><span class="accent">"実行型AIエージェント"</span>です。</h2>
+    <p class="lead reveal delay-2">
+      特徴は3つ。でも差がつくのは<strong>そのうちの1つ</strong>だけ。ここから先は全部、その1つの話です。
+    </p>
+
+    <!-- 特徴3つ -->
+    <div class="feature-list">
+      <div class="feature-item reveal">
+        <div class="feature-num">01</div>
+        <div>
+          <h4>チャット型AI（日本語が自然）</h4>
+          <p style="color: var(--text-mid); margin-top: 8px;">
+            ChatGPT/Geminiと同じチャットUI。ただし<strong>日本語の自然さが頭1つ抜けている</strong>。
+            曖昧な指示を投げると「この3つのどれですか？」と選択肢で返す。決めつけて走らない。
+          </p>
+        </div>
+      </div>
+      <div class="feature-item reveal delay-1">
+        <div class="feature-num">02</div>
+        <div>
+          <h4>モデルが優秀（Haiku / Sonnet / Opus）</h4>
+          <p style="color: var(--text-mid); margin-top: 8px;">
+            <strong>Haiku</strong>＝高速軽量、<strong>Sonnet</strong>＝万能標準、<strong>Opus</strong>＝最高性能。
+            普段はSonnet8割、Opusは重い作業のときだけ、で十分。
+          </p>
+        </div>
+      </div>
+      <div class="feature-item main reveal delay-2">
+        <div class="feature-num">03</div>
+        <div>
+          <h4>実行型AIエージェント ← 今日の主役 ★</h4>
+          <p style="margin-top: 8px;">
+            PCを実際に操作し、<strong>実行まで代行</strong>する。ファイルを読み、書き換え、移動し、削除し、
+            フォルダ分けし、外部アプリと連携する。<strong>コンシェルジュじゃなくて同僚</strong>です。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== DEMO 0 =========== -->
+<section>
+  <div class="demo reveal">
+    <div class="demo-header">
+      <div class="demo-label">DEMO 0</div>
+      <h3 style="margin: 0; flex: 1; font-size: 24px;">Word見積書の精度比較</h3>
+      <span class="tag tag-core">CORE</span>
+      <div class="demo-time">⏱ 4分</div>
+    </div>
+    <p style="color: var(--text-mid);">
+      同じ条件で見積書を3つのAIに作らせます。<strong>Wordで開いた瞬間、差は一目瞭然</strong>。
+    </p>
+
+    <div class="prompt">以下の条件で見積書を作成してください。Wordファイルとしてそのまま取引先に提出できる形式でお願いします。
+
+【発行元】
+ 株式会社mimu
+ 東京都◯◯区◯◯ 1-2-3
+ 担当：森田
+
+【宛先】株式会社フェローズ 御中
+【件名】生成AI活用支援サービス お見積書
+
+【明細】
+ 1. 初期構築費（Claude Code環境・Skills作成）  1式  300,000円
+ 2. 月次伴走サポート（月4回・60分/回）       6ヶ月  80,000円/月
+ 3. 社内勉強会（2時間・オンサイト）         2回  100,000円/回
+
+【条件】
+ - 有効期限：発行日より30日
+ - 支払条件：月末締め翌月末払い
+ - 消費税：10%
+
+見出し、項目ごとの金額欄、小計・消費税・合計欄、宛名、発行日、有効期限、印鑑欄を含めてください。</div>
+
+    <h4 style="margin-top: 32px; margin-bottom: 16px;">比較結果（事前収録）</h4>
+    <div class="compare-table">
+      <div class="ct-head">観点</div>
+      <div class="ct-head">ChatGPT</div>
+      <div class="ct-head">Gemini</div>
+      <div class="ct-head winner">Claude ⭐</div>
+
+      <div><strong>表組みの正確さ</strong></div>
+      <div class="score-mid">△ ずれる</div>
+      <div class="score-mid">○ 整う</div>
+      <div class="score-good">◎ 完璧</div>
+
+      <div><strong>体裁（宛名・有効期限・印鑑欄）</strong></div>
+      <div class="score-bad">× 欠けがある</div>
+      <div class="score-mid">△ 印鑑欄なし</div>
+      <div class="score-good">◎ 全部揃う</div>
+
+      <div><strong>日本語の自然さ</strong></div>
+      <div class="score-mid">○ 雑</div>
+      <div class="score-mid">○ 無難</div>
+      <div class="score-good">◎ そのまま送れる</div>
+
+      <div><strong>Wordで開いた仕上がり</strong></div>
+      <div class="score-mid">△ 崩れあり</div>
+      <div class="score-mid">○ 実用可</div>
+      <div class="score-good">◎ 即提出可</div>
+    </div>
+
+    <div class="quote">
+      <p><strong>Wordで資料を作るなら、現時点ではClaude一択</strong>です。見積書・請求書・提案書・議事録、"そのまま提出する書類" 全域で効きます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Code vs Cowork -->
+<section>
+  <div class="chapter-label reveal"><span class="chapter-num">CH.4</span>有料機能の主役</div>
+  <h3 class="reveal delay-1">CodeとCowork、どう違う？</h3>
+  <div class="grid grid-2" style="margin-top: 24px;">
+    <div class="card reveal">
+      <div class="badge badge-dark">Code</div>
+      <h4>エンジニア向け</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 12px;">
+        「Claude Code」をデスクトップ版にしたもの。<br>
+        機能は全部入りだが、画面が少しだけ難しい。
+      </p>
+    </div>
+    <div class="card highlight reveal delay-1">
+      <div class="badge">★ 今日の主役</div>
+      <h4>Cowork</h4>
+      <p style="font-size: 14px; margin-top: 12px;">
+        Codeをもっと簡単に、非エンジニア向けにしたもの。<br>
+        <strong>開始時に選んだフォルダのみアクセス可</strong>で安全。<br>
+        今日の残り全デモはCoworkで。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== DEMO 1 =========== -->
+<section class="section-accent">
+  <div class="inner">
+    <div class="demo reveal">
+      <div class="demo-header">
+        <div class="demo-label">DEMO 1</div>
+        <h3 style="margin: 0; flex: 1; font-size: 24px;">CSV → インタラクティブな売上インフォグラフィック</h3>
+        <span class="tag tag-core">CORE</span>
+        <div class="demo-time">⏱ 5分</div>
+      </div>
+      <p style="color: var(--text-mid);">
+        ただの売上CSVファイルが、<strong>約1分で、動くWebページ</strong>に変わる。
+      </p>
+
+      <div class="prompt">デスクトップにある「売上データ_2026Q1.csv」を使って、
+インタラクティブな売上インフォグラフィックを作成してください。
+
+条件：
+- ホバーすると該当月の数字が浮き出す
+- 製品カテゴリー別の割合を円グラフで
+- 月次推移を折れ線グラフで
+- トップ5商品をハイライト
+- 配色はmimuのブランドカラー（#264653 と #E76F51）で
+
+1枚のHTMLファイルとして出力してください。</div>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="step-num">STEP 01</div>
+          <div class="step-title">フォルダ指定</div>
+          <div class="step-desc">Coworkでデスクトップの対象フォルダを指定・許可</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 02</div>
+          <div class="step-title">プロンプト送信</div>
+          <div class="step-desc">処理開始。CSVを自動解析</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 03</div>
+          <div class="step-title">HTML生成</div>
+          <div class="step-desc">SafariでWebページとして開く</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 04</div>
+          <div class="step-title">Skill化</div>
+          <div class="step-desc">この出力をテンプレ保存 → 毎月自動化</div>
+        </div>
+      </div>
+
+      <div class="quote">
+        <p>Excelマクロの置き換え。でも<strong>"ちょっと色変えて" "凡例を右に" が会話で直せる</strong>。ここがマクロにはできない。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== DEMO 2 =========== -->
+<section>
+  <div class="demo reveal">
+    <div class="demo-header">
+      <div class="demo-label">DEMO 2</div>
+      <h3 style="margin: 0; flex: 1; font-size: 24px;">カオスなデスクトップを3分で整頓</h3>
+      <span class="tag tag-core">CORE</span>
+      <div class="demo-time">⏱ 4分</div>
+    </div>
+
+    <div class="prompt">デスクトップ上の「作業中フォルダ」を整理してください。
+
+手順：
+1. 中身を確認し、書類のタイプ別（請求書／契約書／画像／PDF／動画素材／雑）にフォルダを作る
+2. ファイル名は内容に合わせてリネーム（日付_案件名_内容.拡張子）
+3. 不要そうなファイルは削除せず「_要確認」フォルダに移動
+4. 作業内容のレポートをマークダウンで出力
+
+権限が必要な動作は都度確認してください。</div>
+
+    <div class="grid grid-2" style="margin-top: 24px;">
+      <div class="card">
+        <div class="badge">👨‍🎨 クリエイター向け</div>
+        <h4>納品フォルダの整理</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          素材のリネーム、撮影日ごとの仕分け。<br>
+          <strong>EXIF情報を読んで、カメラ/レンズごとに自動分類</strong>も可能。
+        </p>
+      </div>
+      <div class="card">
+        <div class="badge">💼 ビジネス向け</div>
+        <h4>共有ドライブの棚卸し</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          「使われてないファイル」「重複ファイル」のリスト作成。<br>
+          月1回回すだけで、共有ドライブが自動で綺麗に保たれる。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== 注意点 =========== -->
+<section>
+  <div class="warning reveal">
+    <h4>⚠ 中盤・注意点：便利の裏側の3つのリスク</h4>
+    <p style="color: var(--text-mid); margin-top: 8px;">
+      Claudeは強力です。ファイルを書き換え、削除し、ブラウザを操作し、メールを送れます。
+      <strong>便利ということは危険でもある</strong>。3つだけ覚えてください。
+    </p>
+    <div class="warn-list">
+      <div class="warn-item">
+        <div class="warn-num">1</div>
+        <div>
+          <strong>承認モードを必ずONにする</strong><br>
+          <span style="color: var(--text-mid); font-size: 14px;">設定画面で「実行前に確認」をON。OFFにするとClaudeが確認せず全部やってしまう。</span>
+        </div>
+      </div>
+      <div class="warn-item">
+        <div class="warn-num">2</div>
+        <div>
+          <strong>決済が絡むタスクは任せない</strong><br>
+          <span style="color: var(--text-mid); font-size: 14px;">「Amazonで買っといて」はやらない。意図しない注文が発生した例が実際にある。</span>
+        </div>
+      </div>
+      <div class="warn-item">
+        <div class="warn-num">3</div>
+        <div>
+          <strong>バックアップを取ってから使う</strong><br>
+          <span style="color: var(--text-mid); font-size: 14px;">ファイル整理系を初めて使うときは対象フォルダを丸ごと複製。Coworkは選んだフォルダのみアクセス可。</span>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top: 20px; font-weight: 500;">この3つを守れば、ほぼ事故は起きません。<strong class="accent">"危なそうだから使わない"が一番もったいない。</strong></p>
+  </div>
+</section>
+
+<!-- =========== DEMO 4 LP =========== -->
+<section class="section-accent">
+  <div class="inner">
+    <div class="demo reveal">
+      <div class="demo-header">
+        <div class="demo-label">DEMO 4</div>
+        <h3 style="margin: 0; flex: 1; font-size: 24px;">Claude Code構築サービスのLPを作る</h3>
+        <span class="tag tag-highlight">★ クリエイター刺さり</span>
+        <div class="demo-time">⏱ 4分</div>
+      </div>
+      <p style="color: var(--text-mid);">
+        題材は、実際に森田が提供している<strong>「Claude Code構築サービス」のLP</strong>。自分の事業をそのまま題材にします。
+      </p>
+
+      <div class="prompt">「Claude Code構築サービス」のランディングページを作ってください。
+
+【ターゲット】中小企業の経営者・個人事業主
+【訴求ポイント】
+ ① 業務を自動化する"AI社員"が自社内に作れる
+ ② Skills/Projectsで、属人化したナレッジが資産化される
+ ③ 立ち上げ伴走つきで、導入から運用定着まで安心
+
+【構成】
+ - ヒーロー（キャッチコピー＋サブコピー＋CTAボタン）
+ - 課題共感（こんな悩みありませんか3つ）
+ - サービス内容（3本柱）
+ - 導入事例（ダミーで2社）
+ - 料金プラン（ライト／スタンダード／エンタープライズ）
+ - FAQ（5問）
+ - 最終CTA
+
+【デザイン要件】
+ - 配色：信頼感のある落ち着いたトーン（ネイビー×アイボリー×アクセントにオレンジ）
+ - フォント：Noto Sans JP
+ - スマホ対応（レスポンシブ）
+ - 画像は placeholder で
+
+1枚のHTMLファイルとして、Artifactsで出力してください。</div>
+
+      <div class="grid grid-2" style="margin-top: 32px;">
+        <div class="card">
+          <div class="badge">🎨 クリエイターの方へ</div>
+          <p style="color: var(--text-mid); margin-top: 8px;">
+            これは<strong>"叩き台"</strong>。ここから先の<strong>ブランディング・撮影・コピー・ABテスト</strong>で勝負する時代に変わりました。
+          </p>
+        </div>
+        <div class="card">
+          <div class="badge">💼 ビジネスの方へ</div>
+          <p style="color: var(--text-mid); margin-top: 8px;">
+            新規事業のLPは、<strong>まずClaudeで作って反応を見る</strong>時代。制作会社に出す前に、仮説検証が数時間で回る。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== DEMO 5 SKILLS =========== -->
+<section>
+  <div class="demo reveal">
+    <div class="demo-header">
+      <div class="demo-label">DEMO 5</div>
+      <h3 style="margin: 0; flex: 1; font-size: 24px;">Skills ＝ SNS投稿スキルを一緒に作る</h3>
+      <span class="tag tag-highlight">★ ハイライト</span>
+      <div class="demo-time">⏱ 5分</div>
+    </div>
+
+    <h4 style="margin-top: 24px;">Skillsとは — "自分専用の仕事のやり方"</h4>
+    <p style="color: var(--text-mid); margin-top: 8px;">一言で言うと、Claudeに<strong>仕事のやり方を覚えさせる仕組み</strong>。構成要素は3つ。</p>
+
+    <div class="skill-diagram" style="margin-top: 24px;">
+      <div class="skill-box">
+        <div class="skill-icon">1</div>
+        <div>
+          <strong>プロンプトのテンプレ</strong><br>
+          <span style="color: var(--text-mid); font-size: 14px;">いつもの指示の雛形</span>
+        </div>
+      </div>
+      <div class="skill-box">
+        <div class="skill-icon">2</div>
+        <div>
+          <strong>参照ファイル</strong><br>
+          <span style="color: var(--text-mid); font-size: 14px;">ブランドガイド・過去実績・用語集</span>
+        </div>
+      </div>
+      <div class="skill-box">
+        <div class="skill-icon">3</div>
+        <div>
+          <strong>実行手順</strong><br>
+          <span style="color: var(--text-mid); font-size: 14px;">何を・どの順番で・どうアウトプットするか</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top: 32px;">
+      <div class="card">
+        <h4 style="color: var(--text-light); font-size: 14px;">似てる ≠ 同じ：マクロとの違い</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          マクロは<strong>同じ操作を繰り返す</strong>だけ。Skillsは<strong>文脈を理解して応用する</strong>。
+          毎回ネタは違っても、質と形式は揃う。
+        </p>
+      </div>
+      <div class="card">
+        <h4 style="color: var(--text-light); font-size: 14px;">Projectsとの違い</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          <strong>Projects＝知識の"器"（記憶）</strong>。<br>
+          <strong>Skills＝仕事のやり方の"器"（手順＋品質）</strong>。
+        </p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h4>実演：SNS投稿スキルを作る（4ステップ）</h4>
+
+    <div style="margin-top: 24px;">
+      <div style="margin-bottom: 8px; font-weight: 700; color: var(--accent);">STEP 1. 材料を渡してSkillを作成</div>
+      <div class="prompt">SNS投稿用のSkillを作ってください。
+
+【ブランドのトーン＆マナー】
+ - 一人称：「私たち」
+ - 語尾：柔らかめ。「〜です」「〜ます」ベース、時々「〜ですよ」
+ - 絵文字：冒頭と末尾に1つずつまで
+ - NGワード：「爆速」「神」「やばい」「マジで」
+
+【過去の反応が良かった投稿例】
+（3本のツイートを貼る）
+
+【出力仕様】
+ - ネタを1つ渡したら、X（140字以内）とInstagram（キャプション＋ハッシュタグ10個）を同時に出力
+ - 投稿前のチェックリスト（NGワード有無・文字数・絵文字数）も末尾に付ける
+
+このSkillを作成して、Coworkに保存してください。</div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div style="margin-bottom: 8px; font-weight: 700; color: var(--accent);">STEP 2. テスト投稿を生成</div>
+      <div class="prompt">@sns-post
+
+ネタ：今日のフェローズさんでの生成AI勉強会。20名のクリエイター・ビジネスパーソンに、Claudeで見積書・LP・SNS投稿スキルを作るところを実演。懇親会で具体的な相談をいくつも受けた。</div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div style="margin-bottom: 8px; font-weight: 700; color: var(--accent);">STEP 3. Skillを手直し</div>
+      <div class="prompt">X投稿はもう一段カジュアルで、CTAとして「感想リプください」で終わる形に統一したい。Skillを更新しておいてください。</div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div style="margin-bottom: 8px; font-weight: 700; color: var(--accent);">STEP 4. チーム共有</div>
+      <div class="card" style="margin-top: 8px;">
+        <p style="color: var(--text-mid); font-size: 14px;">
+          完成したSkillは<strong>共有フォルダに置く</strong>か、<strong>パッケージファイルとして書き出す</strong>ことができる。<br>
+          チームで共有すれば、<strong>担当者が休んだ日も、新人が入った初日も、ブランドの口調はブレない</strong>。
+        </p>
+      </div>
+    </div>
+
+    <div class="quote" style="margin-top: 32px;">
+      <p><strong>Skillsは"マクロ"の進化形。</strong>今日持って帰ってほしいのはこれです。<br>明日、自分の仕事で"毎週同じことをやってるな"と思うものを1つ、Skillにしてみてください。<strong class="accent">1つ作れたら世界が変わります。</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CH5 森田の1日 =========== -->
+<section class="section-accent" id="ch5">
+  <div class="inner">
+    <div class="chapter-label reveal"><span class="chapter-num">CH.5</span>森田の1日</div>
+    <h2 class="reveal delay-1">Claude中心の<br><span class="accent">働き方</span>、見せます。</h2>
+    <p class="lead reveal delay-2">
+      1日の中で、どこをClaudeに任せて、どこを自分でやるか。具体的な使い分けを共有します。
+    </p>
+
+    <div class="day-timeline reveal delay-3">
+      <div class="day-row">
+        <div class="day-time">朝</div>
+        <div class="day-content">
+          <h4>今日のタスク整理</h4>
+          <p style="color: var(--text-mid); font-size: 14px;">
+            Gmail・Googleカレンダー・Notion連携で、会議の前後関係と優先度を10秒で俯瞰。
+          </p>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-time">午前</div>
+        <div class="day-content">
+          <h4>資料作成・見積書・議事録</h4>
+          <p style="color: var(--text-mid); font-size: 14px;">
+            Projectsに「mimuの資料一式」を入れてあるので、<strong>会社の口調を保ったまま</strong>出てくる。
+          </p>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-time">日中</div>
+        <div class="day-content">
+          <h4>壁打ち相手としてのClaude</h4>
+          <p style="color: var(--text-mid); font-size: 14px;">
+            悩みを長文で書き殴る→構造化して返る→「どう思う？」に<strong>率直に異論を返してくる</strong>。
+          </p>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-time">夕方</div>
+        <div class="day-content">
+          <h4>メール返信・SNS・経費整理</h4>
+          <p style="color: var(--text-mid); font-size: 14px;">
+            それぞれSkill化済み。<strong>作業時間は30分が5分</strong>に。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="reveal">正直に言う、<span class="accent">Claudeの弱点</span>。</h3>
+    <div class="grid grid-3" style="margin-top: 24px;">
+      <div class="card reveal">
+        <div class="badge">弱点 1</div>
+        <h4>画像生成が弱い</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          → Nano Banana / Midjourney / Imagen に任せる
+        </p>
+      </div>
+      <div class="card reveal delay-1">
+        <div class="badge">弱点 2</div>
+        <h4>YouTube要約できない</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          → Geminiが強い。ただし字幕を渡せば要約可。<br>この勉強会の準備もそうやった。
+        </p>
+      </div>
+      <div class="card reveal delay-2">
+        <div class="badge">弱点 3</div>
+        <h4>上限が厳しい</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          5時間ごと・週ごとの上限あり。<br>無限には使えない。
+        </p>
+      </div>
+    </div>
+
+    <div class="quote reveal" style="margin-top: 32px;">
+      <p><strong>Claudeをメインに、画像はGemini、動画解析もGemini</strong>。主役と脇役を決めるのが大事。1本に絞る必要はない。</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CH6 5つの使い方 =========== -->
+<section id="ch6">
+  <div class="chapter-label reveal"><span class="chapter-num">CH.6</span>まとめ</div>
+  <h2 class="reveal delay-1">今日から<br>真似できる<span class="accent">5つ</span>。</h2>
+  <p class="lead reveal delay-2">明日、どれか1つだけで結構です。<strong>試した人だけ、世界が変わります。</strong></p>
+
+  <div class="grid grid-2" style="margin-top: 48px;">
+    <div class="card reveal">
+      <div class="card-num">01</div>
+      <h4>壁打ち相手にする</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+        悩みを長文で書き殴って、Claudeに整理してもらう。<br><strong>頭の中が10分で片付く。</strong>
+      </p>
+    </div>
+    <div class="card reveal delay-1">
+      <div class="card-num">02</div>
+      <h4>Projectsに資料を入れる</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+        自分の会社資料を1つ放り込む。<br><strong>自分の口調で話す秘書</strong>が一人増える。
+      </p>
+    </div>
+    <div class="card reveal delay-2">
+      <div class="card-num">03</div>
+      <h4>ArtifactsでLPを作る</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+        アイデアをLPにしてくれ、と言うだけ。<br><strong>叩き台が5分で出る。</strong>
+      </p>
+    </div>
+    <div class="card reveal delay-3">
+      <div class="card-num">04</div>
+      <h4>議事録・要約を任せる</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+        文字起こしを貼るだけ。構造化された議事録。<br><strong>会議後30分の作業が3分。</strong>
+      </p>
+    </div>
+    <div class="card highlight reveal delay-4" style="grid-column: span 2;">
+      <div class="card-num">05</div>
+      <h4>Skillsで業務を"型"にする</h4>
+      <p style="font-size: 16px; margin-top: 8px;">
+        繰り返しやってる仕事を1つ、Skillにする。チームで共有すれば<strong>属人化が解体</strong>される。<br>
+        今日の本命メッセージです。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CH7 未来 =========== -->
+<section class="section-accent" id="ch7">
+  <div class="inner">
+    <div class="chapter-label reveal"><span class="chapter-num">CH.7</span>AIエージェントと一緒に働く時代</div>
+    <h2 class="reveal delay-1">"AI社員"という概念は、<br><span class="accent">もう現実</span>です。</h2>
+    <p class="lead reveal delay-2">
+      最後に少しだけ未来の話を。売り込みじゃなくて、<strong>いま実際に起きていること</strong>の共有です。
+    </p>
+
+    <div class="grid grid-3" style="margin-top: 32px;">
+      <a class="video-card reveal" href="https://youtu.be/cfoE_8Llde0" target="_blank">
+        <div class="vtag">▶ YouTube 参考①</div>
+        <div class="vtitle">【一人社長】Claude Codeで会社を作ってAI社員に仕事を任せてみよう</div>
+        <div class="vurl">youtu.be/cfoE_8Llde0</div>
+      </a>
+      <a class="video-card reveal delay-1" href="https://youtu.be/rqdG7YnCK54" target="_blank">
+        <div class="vtag">▶ YouTube 参考②</div>
+        <div class="vtitle">【知らないと損】Claude Codeで会社経営を行う方法</div>
+        <div class="vurl">youtu.be/rqdG7YnCK54</div>
+      </a>
+      <a class="video-card reveal delay-2" href="https://youtu.be/qH0jNKhfidQ" target="_blank">
+        <div class="vtag">▶ YouTube 参考③</div>
+        <div class="vtitle">【実演】1人で月5000万売り上げたClaude CodeのAI社員を使った最新起業</div>
+        <div class="vurl">youtu.be/qH0jNKhfidQ</div>
+      </a>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="reveal">ポイントは<span class="accent">"役割を分けすぎない"</span></h3>
+    <div class="grid grid-2" style="margin-top: 24px;">
+      <div class="card reveal">
+        <div class="badge" style="background:#FFE8E0; color:#B85D3E;">❌ よくある誤解</div>
+        <h4>AIを何十体も作って<br>細かく役割分担</h4>
+        <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+          "AI CEO→AI CMO→AI CHRO→AIマーケ→AI営業..."と細分化。<strong>大半うまくいかない。</strong>
+        </p>
+      </div>
+      <div class="card highlight reveal delay-1">
+        <div class="badge">✓ 正解</div>
+        <h4>AI CEO 1人に<br>Skillsを持たせて育てる</h4>
+        <p style="font-size: 14px; margin-top: 8px;">
+          人間の仕事は「<strong>指示＆レビュー</strong>」と「<strong>ナレッジの器作り</strong>」に集中。
+          <strong>チームじゃなくて、1人の超優秀な同僚を育てる。</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="reveal">皆さんにとっての意味</h3>
+    <div class="grid grid-2" style="margin-top: 24px;">
+      <div class="card reveal">
+        <div class="badge">👨‍🎨 クリエイター</div>
+        <p style="color: var(--text-mid); margin-top: 12px;">
+          デザインスキル、文章スキル、編集スキル、それぞれ<strong>Skill化</strong>できる。
+          Skill化した瞬間、<strong class="accent">それはあなたの資産</strong>。
+        </p>
+      </div>
+      <div class="card reveal delay-1">
+        <div class="badge">💼 ビジネスパーソン</div>
+        <p style="color: var(--text-mid); margin-top: 12px;">
+          営業トーク、提案書の型、見積もり方、商談フォロー、全部Skill化できる。
+          <strong class="accent">属人化したあなたの勘所がチームの資産に。</strong>
+        </p>
+      </div>
+    </div>
+
+    <p class="lead reveal" style="margin-top: 48px;">
+      今日持ち帰るのは <strong>"Claudeの触り方"</strong> ですが、<br>
+      半年後には <strong>"自分のAIチームの作り方"</strong> の話になります。<br>
+      早く乗る人と、後で乗る人の差は、これから<strong class="accent">急速に開きます。</strong>
+    </p>
+  </div>
+</section>
+
+<!-- =========== CTA MOTTO =========== -->
+<div class="cta-section">
+  <div style="font-size: 14px; font-weight: 700; letter-spacing: 0.2em; opacity: 0.9;">最後のメッセージ</div>
+  <div class="cta-motto">Don't think,<br>just edit.</div>
+  <p style="font-size: 20px; max-width: 600px; margin: 0 auto; line-height: 1.7;">
+    考えずに、とにかく手を動かそう。<br>
+    今日見たもの、<strong>どれか1つだけでいい</strong>。<br>
+    帰り道で1分、Claudeを触ってみてください。
+  </p>
+</div>
+
+<!-- =========== CH8 Q&A =========== -->
+<section id="ch8">
+  <div class="chapter-label reveal"><span class="chapter-num">CH.8</span>Q&amp;A ＋ クロージング</div>
+  <h2 class="reveal delay-1">今日のまとめ、<br><span class="accent">3つ</span>だけ。</h2>
+
+  <ul class="check-list reveal delay-2">
+    <li><strong>Claudeは日本語と書類仕上げが一番強い。Wordで出すなら一択。</strong></li>
+    <li><strong>"実行型AIエージェント"が本命。PC操作まで代行する。</strong></li>
+    <li><strong>Skillsで業務を"型"化すれば、属人化が解体され、チームの資産になる。</strong></li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <h3 class="reveal">配布するもの</h3>
+  <div class="grid grid-3" style="margin-top: 24px;">
+    <div class="card reveal">
+      <div class="badge">📋</div>
+      <h4 style="margin-top: 8px;">プロンプト集</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+        今日使った7つのプロンプトをPDFで配布（QRコード）
+      </p>
+    </div>
+    <div class="card reveal delay-1">
+      <div class="badge">🎬</div>
+      <h4 style="margin-top: 8px;">参考動画4本</h4>
+      <p style="color: var(--text-mid); font-size: 14px; margin-top: 8px;">
+        深掘り用のリンク集
+      </p>
+    </div>
+    <div class="card highlight reveal delay-2">
+      <div class="badge">🎁</div>
+      <h4 style="margin-top: 8px;">1ヶ月無料<br>メール壁打ち枠</h4>
+      <p style="font-size: 14px; margin-top: 8px;">
+        希望者のみ・先着5名
+      </p>
+    </div>
+  </div>
+
+  <div class="quote reveal" style="margin-top: 48px;">
+    <p>今日試して、詰まったらいつでも聞いてください。<br><strong class="accent">ここで終わりじゃなくて、ここからが始まり</strong>です。</p>
+    <cite>— ご清聴ありがとうございました。</cite>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">mimu × フェローズ</div>
+  <div>2026.04.17 · 生成AI勉強会「Claudeで変わる働き方」</div>
+  <div style="margin-top: 8px;">© 2026 mimu Inc.</div>
+</footer>
+
+<div class="kbd-hint">
+  <kbd>Space</kbd> / <kbd>↓</kbd> スクロール
+</div>
+
+<script>
+  // Progress bar
+  const progress = document.getElementById('progress');
+  function updateProgress() {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = (scrolled / total) * 100;
+    progress.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // Nav active link
+  const navLinks = document.querySelectorAll('#navLinks a');
+  const sections = ['ch1','ch2','ch3','ch4','ch5','ch6','ch7','ch8'].map(id => document.getElementById(id));
+  function updateNav() {
+    const scrollY = window.scrollY + window.innerHeight * 0.3;
+    let current = null;
+    sections.forEach(sec => {
+      if (sec && sec.offsetTop <= scrollY) current = sec.id;
+    });
+    navLinks.forEach(l => {
+      l.classList.toggle('active', l.dataset.target === current);
+    });
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+
+  // Reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -80px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Keyboard nav
+  document.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' });
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      window.scrollBy({ top: -window.innerHeight * 0.85, behavior: 'smooth' });
+    } else if (e.key === 'Home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (e.key === 'End') {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+  });
+</script>
+
+</body>
+</html>
